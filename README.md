@@ -109,3 +109,7 @@ Postman koleksiyonu `postman/` klasöründe. Newman ile 12 istek ve 22 kontrol �
 - Randevu hatırlatma (e-posta / SMS) yok.
 - Ödeme alınmıyor.
 - Frontend için otomatik test yazılmadı.
+
+## Lisans
+
+MIT
