@@ -132,23 +132,13 @@ ALTER TABLE "appointments" ADD CONSTRAINT "appointments_staffId_fkey" FOREIGN KE
 -- AddForeignKey
 ALTER TABLE "appointments" ADD CONSTRAINT "appointments_serviceId_fkey" FOREIGN KEY ("serviceId") REFERENCES "services"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
--- ---------------------------------------------------------------------------
--- RANDEVU ÇAKIŞMA KISITI (veritabanı seviyesinde garanti)
--- ---------------------------------------------------------------------------
--- Prisma DSL ile ifade edilemeyen bu kısıt ham SQL olarak elle eklendi.
--- Amaç: aynı personele (staffId) zaman aralıkları KESİŞEN ikinci bir aktif
--- randevu yazılmasını veritabanı düzeyinde imkânsız kılmak. Uygulama
--- katmanındaki ön kontrol yarış koşulu (race condition) altında yetersiz
--- kalabilir; bu kısıt son savunma hattıdır.
---
--- btree_gist: "staffId" gibi skaler bir sütunu (=) ile aralık (&&) operatörünü
--- aynı GiST indeksinde birleştirebilmek için gereklidir.
+-- randevu cakisma kisiti. prisma semasinda yazilamadigi icin elle ekledim
+-- uygulamadaki kontrol ayni anda gelen iki istekte yetmeyebiliyor, ayni personele kesisen ikinci aktif randevuyu veritabani durduruyor
+-- btree_gist, staffId (=) ile aralik (&&) operatorunu ayni gist indeksinde kullanabilmek icin gerekli
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
--- tstzrange varsayılan sınırı '[)' : başlangıç dahil, bitiş hariç.
--- Böylece arka arkaya randevular (ör. 09:00-09:30 ve 09:30-10:00) çakışma
--- SAYILMAZ. WHERE koşulu sayesinde iptal edilmiş (CANCELLED) randevular
--- kısıtın dışında kalır; iptal edilen bir slot yeniden satılabilir.
+-- tstzrange varsayilani [): baslangic dahil bitis haric, arka arkaya randevular (09:00-09:30, 09:30-10:00) cakismiyor
+-- iptal edilenler kisitin disinda kaliyor, o saat tekrar alinabiliyor
 ALTER TABLE "appointments"
   ADD CONSTRAINT "appointments_no_overlap"
   EXCLUDE USING gist (

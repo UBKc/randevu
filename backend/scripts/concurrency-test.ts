@@ -44,7 +44,7 @@ function killPort4001() {
       }
     }
   } catch {
-    /* port boş */
+    /* port bos */
   }
 }
 

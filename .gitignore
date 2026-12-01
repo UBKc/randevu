@@ -1,26 +1,26 @@
-# Bağımlılıklar
+# bagimliliklar
 node_modules/
 **/node_modules/
 
-# Ortam değişkenleri (GİZLİ — asla commit edilmez)
+# ortam degiskenleri, gercek .env commit'lenmiyor
 .env
 **/.env
 !**/.env.example
 
-# Derleme çıktıları
+# derleme ciktilari
 dist/
 **/dist/
 build/
 
-# Loglar
+# loglar
 *.log
 npm-debug.log*
 
-# Editör / OS
+# editor / isletim sistemi
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
 
-# Puppeteer / geçici
+# puppeteer / gecici
 *.tmp
