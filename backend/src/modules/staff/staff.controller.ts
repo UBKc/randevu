@@ -2,12 +2,12 @@ import { Request, Response } from 'express';
 import { asyncHandler } from '../../utils/http';
 import * as staff from './staff.service';
 
-export const listHandler = asyncHandler(async (_req: Request, res: Response) => {
-  res.json(await staff.listStaff());
+export const listHandler = asyncHandler(async (req: Request, res: Response) => {
+  res.json(await staff.listStaff(req.user!.role));
 });
 
 export const getHandler = asyncHandler(async (req: Request, res: Response) => {
-  res.json(await staff.getStaff(Number(req.params.id)));
+  res.json(await staff.getStaff(Number(req.params.id), req.user!.role));
 });
 
 export const createHandler = asyncHandler(async (req: Request, res: Response) => {

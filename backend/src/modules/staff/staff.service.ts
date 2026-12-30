@@ -21,21 +21,27 @@ export async function assertCanManageStaff(
   throw new AppError(403, 'Yalnızca kendi profilinizi yönetebilirsiniz');
 }
 
-export function listStaff() {
+// musteri personelin sadece adini ve unvanini goruyor, iletisim bilgisi gitmiyor
+function staffUserSelect(viewer: Role) {
+  const contact = viewer !== Role.CUSTOMER;
+  return { id: true, fullName: true, email: contact, phone: contact, role: contact };
+}
+
+export function listStaff(viewer: Role) {
   return prisma.staffProfile.findMany({
     include: {
-      user: { select: { id: true, email: true, fullName: true, phone: true, role: true } },
+      user: { select: staffUserSelect(viewer) },
       services: { include: { service: true } },
     },
     orderBy: { id: 'asc' },
   });
 }
 
-export async function getStaff(id: number) {
+export async function getStaff(id: number, viewer: Role = Role.ADMIN) {
   const staff = await prisma.staffProfile.findUnique({
     where: { id },
     include: {
-      user: { select: { id: true, email: true, fullName: true, phone: true, role: true } },
+      user: { select: staffUserSelect(viewer) },
       services: { include: { service: true } },
       workingHours: { orderBy: [{ dayOfWeek: 'asc' }, { startMinute: 'asc' }] },
     },

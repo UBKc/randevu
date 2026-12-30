@@ -20,7 +20,7 @@ export interface Service {
 export interface StaffSummary {
   id: number;
   title: string | null;
-  user: { id: number; fullName: string; email: string };
+  user: { id: number; fullName: string; email?: string };
   services: { service: Service }[];
 }
 
