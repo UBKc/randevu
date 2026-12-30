@@ -46,6 +46,11 @@ export function formatDate(iso: string): string {
   });
 }
 
+// yyyy-mm-dd, istanbul gunu
+export function dateStrTr(d: Date): string {
+  return d.toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });
+}
+
 export function formatTime(iso: string): string {
   return new Date(iso).toLocaleTimeString('tr-TR', {
     timeZone: 'Europe/Istanbul',

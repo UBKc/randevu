@@ -29,10 +29,10 @@ Yaz stajımın ikinci projesi. İlk projem [TaskFlow](https://github.com/UBKc/ta
 
 Bir personelin o gün hangi saatlerde müsait olduğu şu sırayla hesaplanıyor (`slots.core.ts`):
 
-1. Personelin o günkü çalışma saatlerinden, hizmet süresine göre aday saatler çıkarılıyor.
-2. Bitişi mesai bitimini aşan saatler eleniyor.
+1. Personelin o günkü çalışma saatlerinden 30 dakikalık adımlarla aday saatler çıkarılıyor.
+2. İzinli saatler eleniyor.
 3. Dolu randevularla çakışan saatler eleniyor.
-4. İzinli saatler eleniyor.
+4. Bitişi mesai bitimini aşan saatler eleniyor.
 5. Gün bugünse geçmiş saatler eleniyor.
 
 Arka arkaya randevular (09:00-09:30 ve 09:30-10:00) çakışma sayılmıyor. Hesaplama veritabanından ayrı, saf bir fonksiyon olduğu için birim testi yazabildim: 11 test, hepsi geçiyor (`docs/test_ciktilari/04-slot-testleri.txt`).
@@ -53,15 +53,21 @@ ALTER TABLE "appointments"
 
 Prisma bu kısıtı kendi şema dilinde yazamıyor. Bu yüzden migration'ı `--create-only` ile oluşturup SQL'i elle ekledim. İptal edilen randevular kısıtın dışında, yani iptal edilen saat tekrar alınabiliyor.
 
-### 3. Aynı anda gelen iki istek
-
-İki müşteri aynı saati aynı anda almaya çalıştığında ikisi de uygulama kontrolünden geçebiliyor. Bunu `scripts/concurrency-test.ts` ile gerçekten test ettim: iki istek aynı anda gönderiliyor, ikisi de "slot boş" görüyor, ama veritabanı kısıtı ikinciyi reddediyor. Sonuç: bir istek 201, diğeri 409. Ham PostgreSQL hatası kullanıcıya gitmiyor, anlaşılır bir mesaja çevriliyor (`docs/test_ciktilari/05-eszamanlilik-testi.txt`).
+Uygulama kontrolüne takılan bir istek arayüzde böyle görünüyor:
 
 ![çakışma hatası](docs/ekran_goruntuleri/rnd-04-cakisma-hatasi.png)
 
+### 3. Aynı anda gelen iki istek
+
+İki müşteri aynı saati aynı anda almaya çalıştığında ikisi de uygulama kontrolünden geçebiliyor. Bunu `backend/scripts/concurrency-test.ts` ile gerçekten test ettim: iki istek aynı anda gönderiliyor, ikisi de "slot boş" görüyor, ama veritabanı kısıtı ikinciyi reddediyor. Sonuç: bir istek 201, diğeri 409. İki INSERT tam aynı ana denk gelirse PostgreSQL bazen ikinciyi kısıt hatası yerine deadlock ile durduruyor, o da 409'a çevriliyor. Ham PostgreSQL hatası kullanıcıya gitmiyor, anlaşılır bir mesaja çevriliyor (`docs/test_ciktilari/05-eszamanlilik-testi.txt`).
+
 ## Kurulum
 
-PostgreSQL 16 gerekiyor. Docker varsa `docker compose up -d` ile kaldırılabilir.
+Node.js 22+ ve PostgreSQL 16 gerekiyor. Docker varsa veritabanı `docker compose up -d` ile kaldırılabilir, o zaman `DATABASE_URL` şu:
+
+```
+postgresql://randevu:randevu@localhost:5432/randevu?schema=public
+```
 
 Backend:
 
@@ -91,6 +97,8 @@ cd backend
 npm test                    # slot hesaplama birim testleri
 npm run test:concurrency    # eşzamanlı randevu testi
 ```
+
+Eşzamanlı test Windows komutlarıyla yazıldı. 4001 portunda çalışan sunucuyu kapatıp kendisi açıyor, Ayşe'nin bir sonraki hafta içi günü 15:00-16:00 arasındaki randevularını da siliyor. Bu yüzden sadece geliştirme veritabanında çalıştırılmalı.
 
 Postman koleksiyonu `postman/` klasöründe. Newman ile 12 istek ve 22 kontrol çalıştı, hepsi geçti (`docs/test_ciktilari/06-newman-cikti.txt`).
 

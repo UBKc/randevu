@@ -1,7 +1,7 @@
 // es zamanlilik testi: iki musteri ayni anda ayni slotu almaya calisiyor, biri 201 digeri 409 almali
 // ikisi de uygulamadaki 'slot bos mu' kontrolunu geciyor, ikinciyi sadece veritabanindaki EXCLUDE kisiti durduruyor
 // x-test-delay ile kontrol ve INSERT arasina bekleme koyuyorum ki iki istek de kontrolu gecsin
-// cikti: docs/05-eszamanlilik-testi.txt
+// cikti: docs/test_ciktilari/05-eszamanlilik-testi.txt
 import { spawn } from 'node:child_process';
 import { execSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
@@ -9,11 +9,19 @@ import { resolve } from 'node:path';
 import { prisma } from '../src/prisma';
 
 const API = 'http://localhost:4001';
+
+// sabit tarih gecmiste kalinca istekler 400 aliyordu, hep bir sonraki hafta ici gunu 15:00
+function nextWeekdayAt15(): string {
+  const d = new Date(Date.now() + 24 * 3600_000);
+  while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);
+  return `${d.toISOString().slice(0, 10)}T15:00:00+03:00`;
+}
+
 // id'leri isimden buluyorum, seed degisirse bozulmasin
 const TARGET = {
   staffId: 0,
   serviceId: 0,
-  startAt: '2026-09-09T15:00:00+03:00',
+  startAt: nextWeekdayAt15(),
 };
 const TEST_DELAY_MS = 300;
 
@@ -53,7 +61,7 @@ function startServer(): Promise<ReturnType<typeof spawn>> {
     const child = spawn('npx', ['tsx', 'src/server.ts'], {
       cwd: resolve(__dirname, '..'),
       shell: true,
-      env: process.env,
+      env: { ...process.env, ESZAMANLILIK_TESTI: '1' },
     });
     const onData = (buf: Buffer) => {
       const text = buf.toString();
@@ -149,7 +157,7 @@ async function main() {
   w('==================================================================');
   w('  EŞZAMANLILIK (RACE CONDITION) TESTİ — ÇIKTI');
   w('==================================================================');
-  w('Tarih          : 2026-08-27');
+  w(`Tarih          : ${new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' })}`);
   w(`Hedef slot     : personel=${TARGET.staffId}, hizmet=${TARGET.serviceId}, başlangıç=${TARGET.startAt}`);
   w('Senaryo        : İki müşteri (A=ali, B=burcu) AYNI ANDA aynı slotu alır.');
   w('Gönderim       : Promise.all ile eşzamanlı (sıralı DEĞİL).');
@@ -187,7 +195,7 @@ async function main() {
   w('   - Her iki istek de "KATMAN1 uygulama kontrolü -> slot BOŞ" satırını');
   w('     üretti. Yani uygulama seviyesindeki ön kontrol İKİSİNİ DE geçirdi;');
   w('     tek başına yeterli OLMADIĞININ kanıtı budur.');
-  w('   - Kaybeden istek "KATMAN2 DB kısıtı REDDETTİ (23P01)" ile durduruldu;');
+  w('   - Kaybeden istek "KATMAN2 DB kısıtı REDDETTİ" ile durduruldu;');
   w('     yani ikinciyi yalnızca VERİTABANI kısıtı engelledi.');
   w('');
   w('------------------------------------------------------------------');
@@ -197,7 +205,7 @@ async function main() {
     w(`KAZANAN : İstek ${winner.label} -> HTTP 201 (randevu oluşturuldu)`);
     w(`KAYBEDEN: İstek ${loser.label} -> HTTP 409`);
     w(`Temiz 409 mesajı: ${JSON.stringify((loser.body as { error?: string }).error)}`);
-    w('(Ham PostgreSQL 23P01 hatası istemciye sızmadı; anlaşılır mesaja çevrildi.)');
+    w('(Ham PostgreSQL hatası istemciye sızmadı; anlaşılır mesaja çevrildi.)');
     w('');
     w('TEST SONUCU: BAŞARILI ✓  (tam olarak bir 201 ve bir 409)');
   } else {
@@ -207,7 +215,7 @@ async function main() {
   w('==================================================================');
 
   const text = L.join('\r\n') + '\r\n';
-  const outPath = resolve(__dirname, '../../docs/05-eszamanlilik-testi.txt');
+  const outPath = resolve(__dirname, '../../docs/test_ciktilari/05-eszamanlilik-testi.txt');
   writeFileSync(outPath, text, 'utf8');
   console.log('\n' + text);
   console.log(`Kaydedildi: ${outPath}`);

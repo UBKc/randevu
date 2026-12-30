@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../api';
 import { useAuth } from '../auth';
 import { Appointment, StaffSummary } from '../types';
-import { Button, Card, StatusBadge, formatTime } from '../ui';
+import { Button, Card, StatusBadge, dateStrTr, formatTime } from '../ui';
 
 function isoAtStart(date: string): string {
   return `${date}T00:00:00+03:00`;
@@ -10,7 +10,7 @@ function isoAtStart(date: string): string {
 
 export default function CalendarPage() {
   const { user } = useAuth();
-  const [start, setStart] = useState('2026-08-28');
+  const [start, setStart] = useState(() => dateStrTr(new Date()));
   const [staffId, setStaffId] = useState<number | ''>('');
   const [staff, setStaff] = useState<StaffSummary[]>([]);
   const [items, setItems] = useState<Appointment[]>([]);
@@ -49,7 +49,7 @@ export default function CalendarPage() {
   const days: { date: string; label: string; list: Appointment[] }[] = [];
   for (let i = 0; i < 7; i++) {
     const d = new Date(new Date(isoAtStart(start)).getTime() + i * 24 * 3600_000);
-    const dateStr = d.toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });
+    const dateStr = dateStrTr(d);
     const label = d.toLocaleDateString('tr-TR', {
       timeZone: 'Europe/Istanbul',
       weekday: 'long',
@@ -57,7 +57,7 @@ export default function CalendarPage() {
       month: 'short',
     });
     const list = items
-      .filter((a) => a.startAt.slice(0, 10) === dateStr)
+      .filter((a) => dateStrTr(new Date(a.startAt)) === dateStr)
       .sort((a, b) => a.startAt.localeCompare(b.startAt));
     days.push({ date: dateStr, label, list });
   }

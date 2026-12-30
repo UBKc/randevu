@@ -10,9 +10,22 @@
     { "key": "customerToken", "value": "" },
     { "key": "staffId", "value": "1" },
     { "key": "serviceId", "value": "1" },
-    { "key": "slotDate", "value": "2026-09-14" },
+    { "key": "slotDate", "value": "" },
     { "key": "slotStart", "value": "" },
     { "key": "appointmentId", "value": "" }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "// slotDate her zaman bir sonraki hafta ici gunu",
+          "const d = new Date(Date.now() + 24 * 3600 * 1000);",
+          "while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);",
+          "pm.collectionVariables.set('slotDate', d.toISOString().slice(0, 10));"
+        ]
+      }
+    }
   ],
   "item": [
     {

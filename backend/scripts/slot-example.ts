@@ -1,4 +1,4 @@
-// slot hesaplamasini adim adim gosteren ornek, cikti docs/03-slot-hesaplama-ornegi.txt
+// slot hesaplamasini adim adim gosteren ornek, cikti docs/test_ciktilari/03-slot-hesaplama-ornegi.txt
 // 26 agustos carsamba, ayse 09:00-17:00, 45 dk hizmet, 30 dk adim,
 // 12:00-13:00 izin, 10:00-10:45 ve 13:00-14:30 dolu, saat 11:30
 import { writeFileSync } from 'node:fs';
@@ -85,7 +85,7 @@ w(`3) Dolu randevular elendikten sonra               | ${String(trace.counts.aft
 w(`4) Mesai bitimini aşanlar elendikten sonra        | ${String(trace.counts.afterShiftFit).padStart(9)}`);
 w(`5) Geçmiş saatler elendikten sonra (nihai)        | ${String(trace.counts.afterPast).padStart(9)}`);
 
-const outPath = resolve(__dirname, '../../docs/03-slot-hesaplama-ornegi.txt');
+const outPath = resolve(__dirname, '../../docs/test_ciktilari/03-slot-hesaplama-ornegi.txt');
 const text = lines.join('\r\n') + '\r\n';
 writeFileSync(outPath, text, 'utf8');
 console.log(text);

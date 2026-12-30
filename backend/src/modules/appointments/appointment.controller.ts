@@ -4,9 +4,10 @@ import { asyncHandler } from '../../utils/http';
 import * as appts from './appointment.service';
 
 export const createHandler = asyncHandler(async (req: Request, res: Response) => {
-  // sadece es zamanlilik testi icin: x-test-delay (ms) ve x-req-label (A/B)
-  const testDelayMs = Number(req.header('x-test-delay')) || undefined;
-  const label = req.header('x-req-label') || undefined;
+  // x-test-delay (ms) ve x-req-label (A/B) sadece es zamanlilik testinde okunuyor
+  const testMode = process.env.ESZAMANLILIK_TESTI === '1';
+  const testDelayMs = testMode ? Number(req.header('x-test-delay')) || undefined : undefined;
+  const label = testMode ? req.header('x-req-label') : undefined;
 
   const appointment = await appts.createAppointment(req.user!.id, req.body, {
     testDelayMs,

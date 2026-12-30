@@ -201,7 +201,13 @@ router.put(
  *       201: { description: İzin oluşturuldu }
  *       403: { description: Yetkisiz }
  */
-router.get('/:id/time-off', authenticate, validate(staffIdParamSchema, 'params'), listTimeOffHandler);
+router.get(
+  '/:id/time-off',
+  authenticate,
+  authorize('ADMIN', 'STAFF'),
+  validate(staffIdParamSchema, 'params'),
+  listTimeOffHandler,
+);
 router.post(
   '/:id/time-off',
   authenticate,

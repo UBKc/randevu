@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { api, ApiError } from '../api';
 import { Service, Slot, SlotResponse, StaffSummary } from '../types';
-import { Button, Card, formatPrice } from '../ui';
+import { Button, Card, dateStrTr, formatPrice } from '../ui';
 
 export default function BookingPage() {
   const [services, setServices] = useState<Service[]>([]);
   const [staff, setStaff] = useState<StaffSummary[]>([]);
   const [serviceId, setServiceId] = useState<number | ''>('');
   const [staffId, setStaffId] = useState<number | ''>('');
-  const [date, setDate] = useState('2026-09-09');
+  const [date, setDate] = useState(() => dateStrTr(new Date()));
   const [result, setResult] = useState<SlotResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');

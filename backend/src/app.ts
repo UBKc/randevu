@@ -21,7 +21,8 @@ export function createApp() {
         if (!origin || config.corsOrigins.includes(origin)) {
           return callback(null, true);
         }
-        return callback(new Error(`CORS engellendi: ${origin}`));
+        // listede yoksa cors basligi eklenmiyor, tarayici engelliyor
+        return callback(null, false);
       },
       credentials: true,
     }),

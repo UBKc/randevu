@@ -54,6 +54,11 @@ export interface CreateOpts {
   testDelayMs?: number;
 }
 
+// tam ayni anda gelen iki INSERT birbirini beklerse pg birini 23P01 yerine deadlock (40P01) ile durduruyor
+function isDeadlock(err: unknown): boolean {
+  return String((err as Error)?.message ?? '').includes('40P01');
+}
+
 // prisma 23P01'i tipli bir kodla vermiyor, pg kodundan ve kisit adindan anliyorum
 function isExclusionViolation(err: unknown): boolean {
   const e = err as { code?: string; meta?: { code?: string }; message?: string };
@@ -63,7 +68,8 @@ function isExclusionViolation(err: unknown): boolean {
     e?.meta?.code === '23P01' ||
     msg.includes('23P01') ||
     msg.includes('appointments_no_overlap') ||
-    msg.includes('exclusion constraint')
+    msg.includes('exclusion constraint') ||
+    isDeadlock(err)
   );
 }
 
@@ -134,7 +140,8 @@ export async function createAppointment(
     });
   } catch (err) {
     if (isExclusionViolation(err)) {
-      console.log(`${tag}KATMAN2 DB kısıtı REDDETTİ (23P01) -> 409 @ ${now()}`);
+      const pgCode = isDeadlock(err) ? '40P01 deadlock' : '23P01';
+      console.log(`${tag}KATMAN2 DB kısıtı REDDETTİ (${pgCode}) -> 409 @ ${now()}`);
       throw new AppError(
         409,
         'Bu saat az önce başkası tarafından alındı, lütfen başka bir saat seçin',

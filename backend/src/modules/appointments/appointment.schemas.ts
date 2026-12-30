@@ -1,14 +1,19 @@
 import { z } from 'zod';
 
+// slotlar dakika hassasiyetinde, saniyeli saat gelirse sonraki slotla cakisiyor
+const startAtSchema = z.coerce
+  .date()
+  .refine((d) => d.getTime() % 60_000 === 0, 'Saat dakika hassasiyetinde olmalı');
+
 export const createAppointmentSchema = z.object({
   staffId: z.number().int().positive(),
   serviceId: z.number().int().positive(),
-  startAt: z.coerce.date(),
+  startAt: startAtSchema,
   note: z.string().optional(),
 });
 
 export const rescheduleSchema = z.object({
-  startAt: z.coerce.date(),
+  startAt: startAtSchema,
 });
 
 export const updateStatusSchema = z.object({

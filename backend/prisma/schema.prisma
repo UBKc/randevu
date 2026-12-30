@@ -1,10 +1,7 @@
-// Randevu / Rezervasyon Yönetim Sistemi — Prisma şeması
-// Veritabanı: PostgreSQL 16 (yerel servis: postgresql-x64-16, port 5432)
+// randevu sistemi prisma semasi, veritabani postgresql 16
 //
-// NOT: appointments tablosundaki randevu çakışmasını engelleyen
-// EXCLUDE USING gist kısıtı Prisma DSL ile ifade edilemez; ilk migration'a
-// ham SQL olarak eklenir (btree_gist eklentisi + partial exclude constraint).
-// Ayrıntı: prisma/migrations/*/migration.sql ve docs/proje-ozeti.md
+// appointments tablosunda cakismayi engelleyen EXCLUDE USING gist kisiti burada yazilamiyor
+// ilk migration'a ham sql olarak ekledim (btree_gist eklentisi ile), bkz. prisma/migrations/*/migration.sql
 
 generator client {
   provider = "prisma-client-js"
@@ -16,30 +13,30 @@ datasource db {
 }
 
 // ---------------------------------------------------------------------------
-// Enum'lar
+// enum'lar
 // ---------------------------------------------------------------------------
 
 enum Role {
-  ADMIN // Yönetici (işletme sahibi)
-  STAFF // Personel
-  CUSTOMER // Müşteri
+  ADMIN // yonetici (isletme sahibi)
+  STAFF // personel
+  CUSTOMER // musteri
 }
 
 enum AppointmentStatus {
   PENDING // beklemede
-  CONFIRMED // onaylandı
-  COMPLETED // tamamlandı
+  CONFIRMED // onaylandi
+  COMPLETED // tamamlandi
   CANCELLED // iptal
 }
 
 enum TimeOffType {
   LEAVE // izin
   HOLIDAY // tatil
-  CLOSED // kapalı (işletme/personel o gün çalışmıyor)
+  CLOSED // kapali (isletme/personel o gun calismiyor)
 }
 
 // ---------------------------------------------------------------------------
-// Kullanıcılar (üç rol tek tabloda: ADMIN / STAFF / CUSTOMER)
+// kullanicilar (uc rol tek tabloda: ADMIN / STAFF / CUSTOMER)
 // ---------------------------------------------------------------------------
 
 model User {
@@ -52,25 +49,25 @@ model User {
   createdAt    DateTime @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime @updatedAt @db.Timestamptz(3)
 
-  // İlişkiler
-  staffProfile           StaffProfile? // yalnızca STAFF rolü için dolu
+  // iliskiler
+  staffProfile           StaffProfile? // sadece STAFF rolunde dolu
   appointmentsAsCustomer Appointment[] @relation("CustomerAppointments")
 
   @@map("users")
 }
 
 // ---------------------------------------------------------------------------
-// Personel profili (STAFF rolündeki User'a bire bir bağlı)
+// personel profili (STAFF rolundeki User'a bire bir bagli)
 // ---------------------------------------------------------------------------
 
 model StaffProfile {
   id        Int      @id @default(autoincrement())
   userId    Int      @unique
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  title     String? // unvan / uzmanlık (ör. "Kuaför", "Diş Hekimi")
+  title     String? // unvan / uzmanlik (kuafor, dis hekimi gibi)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
 
-  // İlişkiler
+  // iliskiler
   services     StaffService[]
   workingHours WorkingHour[]
   timeOffs     TimeOff[]
@@ -80,18 +77,18 @@ model StaffProfile {
 }
 
 // ---------------------------------------------------------------------------
-// Hizmetler (ad, süre, ücret)
+// hizmetler (ad, sure, ucret)
 // ---------------------------------------------------------------------------
 
 model Service {
   id              Int      @id @default(autoincrement())
   name            String
-  durationMinutes Int // hizmet süresi (dakika) — slot hesabında kullanılır
-  priceCents      Int // ücret (kuruş) — para yuvarlama hatalarından kaçınmak için tam sayı
+  durationMinutes Int // hizmet suresi (dakika), slot hesabinda kullaniliyor
+  priceCents      Int // ucret (kurus), yuvarlama hatasi olmasin diye tam sayi
   active          Boolean  @default(true)
   createdAt       DateTime @default(now()) @db.Timestamptz(3)
 
-  // İlişkiler
+  // iliskiler
   staff        StaffService[]
   appointments Appointment[]
 
@@ -99,8 +96,8 @@ model Service {
 }
 
 // ---------------------------------------------------------------------------
-// Personel <-> Hizmet eşleşmesi (çoka-çok ara tablo)
-// Bir personelin verebildiği hizmetleri tanımlar.
+// personel <-> hizmet eslesmesi (coka cok ara tablo)
+// bir personelin verebildigi hizmetler
 // ---------------------------------------------------------------------------
 
 model StaffService {
@@ -114,9 +111,9 @@ model StaffService {
 }
 
 // ---------------------------------------------------------------------------
-// Haftalık çalışma saatleri (haftalık tekrar eden; sabit tarih İÇERMEZ)
-// dayOfWeek: 0=Pazar ... 6=Cumartesi
-// startMinute/endMinute: gün içi dakika (09:00 = 540, 17:00 = 1020)
+// haftalik calisma saatleri (her hafta tekrar ediyor, tarih yok)
+// dayOfWeek: 0=pazar ... 6=cumartesi
+// startMinute/endMinute: gun ici dakika (09:00 = 540, 17:00 = 1020)
 // ---------------------------------------------------------------------------
 
 model WorkingHour {
@@ -124,7 +121,7 @@ model WorkingHour {
   staffId     Int
   staff       StaffProfile @relation(fields: [staffId], references: [id], onDelete: Cascade)
   dayOfWeek   Int // 0-6
-  startMinute Int // gün başından itibaren dakika
+  startMinute Int // gun basindan itibaren dakika
   endMinute   Int
 
   @@unique([staffId, dayOfWeek, startMinute])
@@ -132,8 +129,8 @@ model WorkingHour {
 }
 
 // ---------------------------------------------------------------------------
-// İstisna günler: izin / tatil / kapalı (belirli tarih aralığı)
-// Çalışma saatlerini geçersiz kılan somut tarihli bloklar.
+// istisna gunler: izin / tatil / kapali (belirli tarih araligi)
+// bu araliklarda calisma saatleri gecersiz
 // ---------------------------------------------------------------------------
 
 model TimeOff {
@@ -150,9 +147,8 @@ model TimeOff {
 }
 
 // ---------------------------------------------------------------------------
-// Randevular
-// startAt/endAt: timestamptz. Çakışma engeli DB'de EXCLUDE kısıtı ile
-// (ilk migration'a ham SQL olarak eklenir).
+// randevular
+// startAt/endAt: timestamptz, cakismayi veritabanindaki EXCLUDE kisiti engelliyor
 // ---------------------------------------------------------------------------
 
 model Appointment {

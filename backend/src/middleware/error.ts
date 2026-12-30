@@ -16,6 +16,11 @@ export function errorHandler(
     return res.status(err.statusCode).json({ error: err.message, code: err.code });
   }
 
+  // bozuk json govdesi, express.json'dan geliyor
+  if ((err as { type?: string })?.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Geçersiz JSON' });
+  }
+
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     if (err.code === 'P2002') {
       return res.status(409).json({ error: 'Kayıt zaten mevcut (benzersizlik ihlali)', code: 'P2002' });

@@ -2,9 +2,9 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-function required(name: string, fallback?: string): string {
-  const value = process.env[name] ?? fallback;
-  if (value === undefined) {
+function required(name: string): string {
+  const value = process.env[name];
+  if (!value) {
     throw new Error(`Ortam değişkeni eksik: ${name}`);
   }
   return value;
@@ -14,7 +14,7 @@ export const config = {
   // taskflow 4000'i kullandigi icin 4001
   port: Number(process.env.PORT ?? 4001),
   databaseUrl: required('DATABASE_URL'),
-  jwtSecret: required('JWT_SECRET', 'gelistirme-anahtari-degistir'),
+  jwtSecret: required('JWT_SECRET'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '1d',
   corsOrigins: (process.env.CORS_ORIGIN ?? 'http://localhost:5174')
     .split(',')

@@ -1,4 +1,4 @@
-// ornek veri. gecmis kayitlar 20-28 agustos, gelecek randevular 28 agustos - 15 eylul 2026
+// ornek veri. gecmis kayitlar 20-28 agustos, sonraki randevular 28 agustos - 4 eylul 2026
 // saatler turkiye saati, randevular calisma saatleri icinde ve cakismayacak sekilde elle secildi
 import { PrismaClient, Role, AppointmentStatus, TimeOffType } from '@prisma/client';
 import bcrypt from 'bcryptjs';
